@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloceBoard — AI-Powered Bilingual (EN / IT) Agile Sprint Portal | Arshiya Negahdar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#060d18] via-[#0a1e2e] to-[#0d2f3f] text-slate-100 antialiased">
+  <div id="app"></div>
+  <script>
+    const dict = {
+      en: {
+        sub: "AI-Powered Digital Agency & Agile Sprint Portal",
+        badge: "Bilingual EN / IT • Next.js + AI Sprint Architect",
+        search: "Search tasks, stacks, or Italian clients...",
+        aiBtn: "✨ AI Sprint Architect",
+        newBtn: "+ New Deliverable",
+        k1: "Active Deliverables", k2: "Sprint Completion", k3: "Critical Priority", k4: "Allocated Value",
+        cols: { todo: "To Do", in_progress: "In Progress", review: "Code Review", done: "Completed" },
+        pri: { high: "High", medium: "Medium", low: "Low" },
+        adv: "Advance Stage →", del: "Remove",
+        aiTitle: "✨ AI Sprint Architect",
+        aiSub: "Enter a client goal to synthesize full-stack tasks, tech stacks, and € EUR estimates.",
+        aiGen: "Generate AI Sprint Plan",
+        aiAdd: "Add Tasks to Board",
+        cancel: "Close",
+        footer: "Engineered by Arshiya Negahdar — Full-Stack Web Developer (Next.js • React • Tailwind CSS • AI Workflows)"
+      },
+      it: {
+        sub: "Portale Full-Stack & Pianificatore Sprint con Intelligenza Artificiale",
+        badge: "Bilingue IT / EN • Next.js + Architetto Sprint IA",
+        search: "Cerca attività, tecnologie o clienti italiani...",
+        aiBtn: "✨ Architetto Sprint IA",
+        newBtn: "+ Nuova Attività",
+        k1: "Attività Totali", k2: "Avanzamento Sprint", k3: "Priorità Critica", k4: "Valore Sprint",
+        cols: { todo: "Da Fare", in_progress: "In Corso", review: "In Revisione", done: "Completato" },
+        pri: { high: "Alta", medium: "Media", low: "Bassa" },
+        adv: "Avanza Stato →", del: "Elimina",
+        aiTitle: "✨ Architetto Sprint IA",
+        aiSub: "Descrivi l'obiettivo del progetto per generare attività full-stack, stack e stime in € EUR.",
+        aiGen: "Genera Piano Sprint IA",
+        aiAdd: "Aggiungi alla Bacheca",
+        cancel: "Chiudi",
+        footer: "Progettato e Sviluppato da Arshiya Negahdar — Full-Stack Web Developer (Next.js • React • Tailwind CSS • AI Workflows)"
+      }
+    };
+
+    let state = {
+      lang: "en",
+      query: "",
+      aiModal: false,
+      aiInput: "AI Fintech Portfolio Analytics Dashboard for Milan Startup",
+      aiDraft: [],
+      tasks: [
+        { id: 1, title: "AI-Assisted Customer Portal & Next.js API", client: "Milano Tech Studio", stack: "Next.js 14 • LLM API • REST", priority: "high", status: "in_progress", eur: 2400 },
+        { id: 2, title: "Responsive Design System & Tailwind UI Kit", client: "Torino FinTech Lab", stack: "React 18 • Tailwind CSS", priority: "medium", status: "review", eur: 1650 },
+        { id: 3, title: "HTTP Security Headers & GDPR Consent Flow", client: "Roma Health Portal", stack: "Next.js • Web Security", priority: "high", status: "todo", eur: 1300 },
+        { id: 4, title: "Bilingual i18n Localization (English / Italiano)", client: "Firenze Travel Tech", stack: "JavaScript • React i18n", priority: "low", status: "done", eur: 950 },
+        { id: 5, title: "Real-Time Sprint KPI Webhook & Analytics", client: "Napoli Digital Group", stack: "REST API • PHP • Git", priority: "medium", status: "done", eur: 1850 }
+      ]
+    };
+
+    const stages = ["todo", "in_progress", "review", "done"];
+    const priClass = {
+      high: "bg-rose-500/15 text-rose-300 border-rose-400/30",
+      medium: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+      low: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+    };
+
+    window.setLang = (l) => { state.lang = l; render(); };
+    window.setQuery = (v) => { state.query = v; render(); };
+    window.advance = (id) => {
+      state.tasks = state.tasks.map(t => t.id === id ? { ...t, status: stages[(stages.indexOf(t.status) + 1) % 4] } : t);
+      render();
+    };
+    window.removeTask = (id) => { state.tasks = state.tasks.filter(t => t.id !== id); render(); };
+    window.openAi = () => { state.aiModal = true; render(); };
+    window.closeAi = () => { state.aiModal = false; state.aiDraft = []; render(); };
+    window.generateAi = () => {
+      const val = (document.getElementById("aiBox")?.value || state.aiInput).trim();
+      if (!val) return;
+      state.aiInput = val;
+      const now = Date.now();
+      state.aiDraft = state.lang === "it"
+        ? [
+            { id: now + 1, title: "Architettura UI Next.js: " + val.slice(0, 34), client: "Milano AI Sprint", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: 1800 },
+            { id: now + 2, title: "Endpoint Agente LLM & Validazione Input Sicura", client: "Milano AI Sprint", stack: "AI Agents • REST API • Security", priority: "high", status: "todo", eur: 2200 },
+            { id: now + 3, title: "Localizzazione Bilingue (IT/EN) & Core Web Vitals", client: "Milano AI Sprint", stack: "React i18n • Performance • Git", priority: "medium", status: "todo", eur: 1100 }
+          ]
+        : [
+            { id: now + 1, title: "Next.js App Router UI: " + val.slice(0, 34), client: "Milan AI Sprint", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: 1800 },
+            { id: now + 2, title: "LLM Agent Endpoint & Hardened API Validation", client: "Milan AI Sprint", stack: "AI Agents • REST API • Security", priority: "high", status: "todo", eur: 2200 },
+            { id: now + 3, title: "Bilingual Localization (EN/IT) & Lighthouse Tuning", client: "Milan AI Sprint", stack: "React i18n • Performance • Git", priority: "medium", status: "todo", eur: 1100 }
+          ];
+      render();
+    };
+    window.commitAi = () => {
+      state.tasks = [...state.aiDraft, ...state.tasks];
+      state.aiDraft = [];
+      state.aiModal = false;
+      render();
+    };
+    window.quickAdd = () => {
+      const title = prompt(state.lang === "it" ? "Titolo nuova attività:" : "New deliverable title:");
+      if (!title) return;
+      state.tasks = [{ id: Date.now(), title, client: "Bologna Digital Srl", stack: "React • Next.js • Tailwind", priority: "medium", status: "todo", eur: 1500 }, ...state.tasks];
+      render();
+    };
+
+    function render() {
+      const t = dict[state.lang];
+      const total = state.tasks.length;
+      const done = state.tasks.filter(x => x.status === "done").length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const high = state.tasks.filter(x => x.priority === "high" && x.status !== "done").length;
+      const eur = state.tasks.reduce((a, b) => a + b.eur, 0);
+      const q = state.query.toLowerCase();
+      const filtered = state.tasks.filter(x => !q || x.title.toLowerCase().includes(q) || x.client.toLowerCase().includes(q) || x.stack.toLowerCase().includes(q));
+
+      document.getElementById("app").innerHTML = `
+        <header class="border-b border-cyan-400/15 bg-[#071320]/85 backdrop-blur sticky top-0 z-10">
+          <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="h-9 w-9 rounded-xl bg-gradient-to-tr from-teal-400 to-violet-500 flex items-center justify-center font-bold text-slate-950">VB</span>
+                <h1 class="text-2xl font-bold text-white">Veloce<span class="text-teal-400">Board</span></h1>
+                <span class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-200 border border-violet-400/30">${t.badge}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${t.sub}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700">
+                <button onclick="setLang('en')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.lang==='en'?'bg-teal-400 text-slate-950':'text-slate-300'}">EN • English</button>
+                <button onclick="setLang('it')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.lang==='it'?'bg-teal-400 text-slate-950':'text-slate-300'}">IT • Italiano</button>
+              </div>
+              <button onclick="openAi()" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-semibold text-sm">${t.aiBtn}</button>
+              <button onclick="quickAdd()" class="px-4 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm">${t.newBtn}</button>
+            </div>
+          </div>
+        </header>
+        <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k1}</p><p class="text-3xl font-bold mt-1">${total}</p></div>
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k2}</p><p class="text-3xl font-bold text-teal-400 mt-1">${pct}%</p></div>
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k3}</p><p class="text-3xl font-bold text-rose-400 mt-1">${high}</p></div>
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k4}</p><p class="text-3xl font-bold text-cyan-300 mt-1">€${eur.toLocaleString()}</p></div>
+          </div>
+          <input oninput="setQuery(this.value)" value="${state.query}" placeholder="${t.search}" class="w-full rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-400" />
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            ${stages.map(st => {
+              const items = filtered.filter(x => x.status === st);
+              return `<div class="rounded-2xl bg-slate-950/50 border border-slate-800 p-4 space-y-3 min-h-[320px]">
+                <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                  <h2 class="font-semibold text-sm">${t.cols[st]}</h2>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-teal-300">${items.length}</span>
+                </div>
+                ${items.map(it => `<div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${priClass[it.priority]}">${t.pri[it.priority]}</span>
+                    <span class="text-xs font-mono text-cyan-300">€${it.eur.toLocaleString()}</span>
+                  </div>
+                  <h3 class="text-sm font-semibold text-white">${it.title}</h3>
+                  <p class="text-xs text-slate-400">${it.client}</p>
+                  <p class="text-[11px] text-teal-300">${it.stack}</p>
+                  <div class="pt-2 flex justify-between border-t border-slate-800">
+                    <button onclick="advance(${it.id})" class="text-xs font-semibold text-teal-400 hover:text-teal-300">${t.adv}</button>
+                    <button onclick="removeTask(${it.id})" class="text-xs text-slate-500 hover:text-rose-400">${t.del}</button>
+                  </div>
+                </div>`).join("")}
+              </div>`;
+            }).join("")}
+          </div>
+        </main>
+        <footer class="border-t border-slate-800 py-5 text-center text-xs text-slate-400">${t.footer}</footer>
+        ${state.aiModal ? `
+          <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-violet-400/40 p-6 space-y-4 shadow-2xl">
+              <div class="flex justify-between items-center">
+                <h2 class="text-lg font-bold text-violet-200">${t.aiTitle}</h2>
+                <button onclick="closeAi()" class="text-slate-400 hover:text-white">✕</button>
+              </div>
+              <p class="text-xs text-slate-300">${t.aiSub}</p>
+              <textarea id="aiBox" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white">${state.aiInput}</textarea>
+              <button onclick="generateAi()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 text-slate-950 font-bold text-xs">${t.aiGen}</button>
+              ${state.aiDraft.length ? `
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                  ${state.aiDraft.map(d => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex justify-between items-center"><div><p class="text-xs font-semibold text-white">${d.title}</p><p class="text-[11px] text-teal-300">${d.stack}</p></div><span class="text-xs font-mono text-cyan-300">€${d.eur}</span></div>`).join("")}
+                  <button onclick="commitAi()" class="w-full py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs">${t.aiAdd}</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+    render();
+  </script>
+</body>
+</html>

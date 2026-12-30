@@ -3,110 +3,441 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeloceBoard — AI-Powered Bilingual (EN / IT) Agile Sprint Portal | Arshiya Negahdar</title>
+  <title>VeloceBoard v2.0 — AI-Powered Full-Stack Workspace | Arshiya Negahdar</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root, [data-theme="aurora"] {
+      --bg-main: radial-gradient(circle at 12% 10%, #131c3a 0%, #070b17 48%, #040711 100%);
+      --bg-sidebar: rgba(9, 14, 28, 0.92);
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-card-solid: #0f172a;
+      --bg-input: rgba(10, 16, 30, 0.9);
+      --border-soft: rgba(99, 102, 241, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-1: #22d3ee;
+      --accent-2: #8b5cf6;
+      --accent-grad: linear-gradient(135deg, #22d3ee, #8b5cf6);
+      --accent-soft: rgba(34, 211, 238, 0.14);
+    }
+    [data-theme="sunset"] {
+      --bg-main: radial-gradient(circle at 85% 10%, #3b1428 0%, #170b16 48%, #0c070f 100%);
+      --bg-sidebar: rgba(24, 11, 22, 0.94);
+      --bg-card: rgba(35, 17, 32, 0.78);
+      --bg-card-solid: #231120;
+      --bg-input: rgba(20, 9, 18, 0.9);
+      --border-soft: rgba(251, 146, 60, 0.25);
+      --text-main: #fff7ed;
+      --text-muted: #d6b4c4;
+      --accent-1: #fb923c;
+      --accent-2: #f43f5e;
+      --accent-grad: linear-gradient(135deg, #fb923c, #f43f5e);
+      --accent-soft: rgba(251, 146, 60, 0.16);
+    }
+    [data-theme="nordic"] {
+      --bg-main: linear-gradient(135deg, #f8fafc 0%, #eef2ff 55%, #f0fdfa 100%);
+      --bg-sidebar: rgba(255, 255, 255, 0.94);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-solid: #ffffff;
+      --bg-input: #f1f5f9;
+      --border-soft: rgba(79, 70, 229, 0.16);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-1: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-grad: linear-gradient(135deg, #4f46e5, #0d9488);
+      --accent-soft: rgba(79, 70, 229, 0.10);
+    }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+    .vb-sidebar { background: var(--bg-sidebar); border-color: var(--border-soft); }
+    .vb-card { background: var(--bg-card); border-color: var(--border-soft); backdrop-filter: blur(12px); }
+    .vb-solid { background: var(--bg-card-solid); border-color: var(--border-soft); }
+    .vb-input { background: var(--bg-input); border-color: var(--border-soft); color: var(--text-main); }
+    .vb-muted { color: var(--text-muted); }
+    .vb-grad { background: var(--accent-grad); }
+    .vb-accent-text { color: var(--accent-1); }
+    .vb-accent-pill { background: var(--accent-soft); color: var(--accent-1); border-color: var(--border-soft); }
+  </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-[#060d18] via-[#0a1e2e] to-[#0d2f3f] text-slate-100 antialiased">
+<body data-theme="aurora" class="min-h-screen antialiased">
   <div id="app"></div>
+
   <script>
+    const STORAGE_KEY = "veloceboard_v2_tasks";
+
     const dict = {
       en: {
-        sub: "AI-Powered Digital Agency & Agile Sprint Portal",
-        badge: "Bilingual EN / IT • Next.js + AI Sprint Architect",
-        search: "Search tasks, stacks, or Italian clients...",
-        aiBtn: "✨ AI Sprint Architect",
-        newBtn: "+ New Deliverable",
-        k1: "Active Deliverables", k2: "Sprint Completion", k3: "Critical Priority", k4: "Allocated Value",
+        nav: { board: "Kanban Board", analytics: "Analytics & Velocity", ai: "AI Sprint Architect", clients: "Clients & Contracts" },
+        subtitle: "AI-Native Full-Stack Workspace",
+        search: "Search deliverables, tech stack, or European clients...",
+        allPri: "All Priorities",
+        newTask: "+ New Deliverable",
+        resetDemo: "Reset Demo",
+        kpi: { total: "Active Deliverables", done: "Sprint Completion", high: "Critical Priority", eur: "Sprint Value", aiSaved: "AI Hours Saved" },
         cols: { todo: "To Do", in_progress: "In Progress", review: "Code Review", done: "Completed" },
         pri: { high: "High", medium: "Medium", low: "Low" },
-        adv: "Advance Stage →", del: "Remove",
-        aiTitle: "✨ AI Sprint Architect",
-        aiSub: "Enter a client goal to synthesize full-stack tasks, tech stacks, and € EUR estimates.",
-        aiGen: "Generate AI Sprint Plan",
-        aiAdd: "Add Tasks to Board",
-        cancel: "Close",
-        footer: "Engineered by Arshiya Negahdar — Full-Stack Web Developer (Next.js • React • Tailwind CSS • AI Workflows)"
+        adv: "Advance →", del: "Remove", inspect: "Details",
+        aiTitle: "AI Sprint Architect",
+        aiSub: "Describe any software product or feature. VeloceBoard decomposes it into full-stack deliverables, security tasks, and realistic € EUR estimates.",
+        aiComplexity: "Scope Complexity",
+        aiGen: "Generate Sprint Plan",
+        aiDeploy: "Deploy All Tasks to Kanban Board",
+        analyticsTitle: "Sprint Performance & Revenue Analytics",
+        analyticsSub: "Real-time breakdown of budget allocation by workflow stage, priority health, and AI-assisted delivery velocity.",
+        stageBudget: "Budget Allocation by Stage (€ EUR)",
+        priHealth: "Deliverable Priority Breakdown",
+        stackUsage: "Active Technology Stack Distribution",
+        clientsTitle: "European & International Client Accounts",
+        clientsSub: "Manage active engineering contracts across Milan, Berlin, Amsterdam, London, Rome, and Stockholm.",
+        viewClientTasks: "Filter on Board →",
+        drawerTitle: "Deliverable Inspector",
+        close: "Close",
+        saveTask: "Create Deliverable",
+        footer: "Engineered by Arshiya Negahdar • Next.js, React, Tailwind CSS & AI Workflows"
       },
       it: {
-        sub: "Portale Full-Stack & Pianificatore Sprint con Intelligenza Artificiale",
-        badge: "Bilingue IT / EN • Next.js + Architetto Sprint IA",
-        search: "Cerca attività, tecnologie o clienti italiani...",
-        aiBtn: "✨ Architetto Sprint IA",
-        newBtn: "+ Nuova Attività",
-        k1: "Attività Totali", k2: "Avanzamento Sprint", k3: "Priorità Critica", k4: "Valore Sprint",
+        nav: { board: "Bacheca Kanban", analytics: "Analisi & Metriche", ai: "Architetto Sprint IA", clients: "Clienti & Contratti" },
+        subtitle: "Workspace Full-Stack AI-Native",
+        search: "Cerca attività, tecnologie o clienti europei...",
+        allPri: "Tutte le Priorità",
+        newTask: "+ Nuova Attività",
+        resetDemo: "Ripristina Demo",
+        kpi: { total: "Attività Totali", done: "Avanzamento Sprint", high: "Priorità Critica", eur: "Valore Sprint", aiSaved: "Ore Risparmiate IA" },
         cols: { todo: "Da Fare", in_progress: "In Corso", review: "In Revisione", done: "Completato" },
         pri: { high: "Alta", medium: "Media", low: "Bassa" },
-        adv: "Avanza Stato →", del: "Elimina",
-        aiTitle: "✨ Architetto Sprint IA",
-        aiSub: "Descrivi l'obiettivo del progetto per generare attività full-stack, stack e stime in € EUR.",
-        aiGen: "Genera Piano Sprint IA",
-        aiAdd: "Aggiungi alla Bacheca",
-        cancel: "Chiudi",
-        footer: "Progettato e Sviluppato da Arshiya Negahdar — Full-Stack Web Developer (Next.js • React • Tailwind CSS • AI Workflows)"
+        adv: "Avanza →", del: "Elimina", inspect: "Dettagli",
+        aiTitle: "Architetto Sprint IA",
+        aiSub: "Descrivi un prodotto o una funzionalità. VeloceBoard genera attività full-stack, sicurezza API e stime realistiche in € EUR.",
+        aiComplexity: "Complessità Progetto",
+        aiGen: "Genera Piano Sprint",
+        aiDeploy: "Invia Tutte alla Bacheca Kanban",
+        analyticsTitle: "Performance Sprint & Analisi Budget",
+        analyticsSub: "Panoramica in tempo reale del budget per fase, distribuzione priorità e velocità con strumenti IA.",
+        stageBudget: "Allocazione Budget per Fase (€ EUR)",
+        priHealth: "Distribuzione per Priorità",
+        stackUsage: "Stack Tecnologico Attivo",
+        clientsTitle: "Clienti Europei & Internazionali",
+        clientsSub: "Gestisci i progetti attivi tra Milano, Berlino, Amsterdam, Londra, Roma e Stoccolma.",
+        viewClientTasks: "Filtra in Bacheca →",
+        drawerTitle: "Dettaglio Attività",
+        close: "Chiudi",
+        saveTask: "Salva Attività",
+        footer: "Progettato da Arshiya Negahdar • Next.js, React, Tailwind CSS & AI Workflows"
       }
     };
 
+    const defaultTasks = [
+      { id: 101, title: "AI-Assisted Customer Portal & Next.js App Router API", client: "Milano Tech Studio", city: "Milan, IT", stack: "Next.js 14 • LLM API • REST", priority: "high", status: "in_progress", eur: 2800, hours: 22, notes: "Includes streaming LLM responses, strict payload schema validation, and rate limiting." },
+      { id: 102, title: "Multi-Theme Design System & Tailwind Component Kit", client: "Berlin Cloud GmbH", city: "Berlin, DE", stack: "React 18 • Tailwind CSS", priority: "medium", status: "review", eur: 1950, hours: 16, notes: "Dark/Light semantic CSS variables with WCAG AA contrast compliance." },
+      { id: 103, title: "HTTP Security Headers, CSP & GDPR Consent Engine", client: "Amsterdam FinTech BV", city: "Amsterdam, NL", stack: "Next.js • Web Security", priority: "high", status: "todo", eur: 1600, hours: 12, notes: "Enforce HSTS, X-Frame-Options, CSP nonces, and EU cookie preferences." },
+      { id: 104, title: "Bilingual i18n Localization (English / Italiano)", client: "Roma Health Portal", city: "Rome, IT", stack: "JavaScript • React i18n", priority: "low", status: "done", eur: 1100, hours: 9, notes: "Zero-reload client dictionary switcher with localized currency and dates." },
+      { id: 105, title: "Autonomous QA & Prompt Evaluation Pipeline", client: "London AI Labs", city: "London, UK", stack: "AI Agents • Git • REST API", priority: "high", status: "in_progress", eur: 3100, hours: 26, notes: "Automated regression suite validating structured JSON outputs from LLM endpoints." },
+      { id: 106, title: "Real-Time Sprint KPI Webhook & Analytics Dashboard", client: "Stockholm SaaS AB", city: "Stockholm, SE", stack: "React • PHP • REST API", priority: "medium", status: "done", eur: 2200, hours: 18, notes: "Live metrics aggregation with optimistic UI updates and CSV export." }
+    ];
+
+    const clientsData = [
+      { name: "Milano Tech Studio", city: "Milan, Italy", sector: "AI & SaaS", retainer: 4800, status: "Active" },
+      { name: "Berlin Cloud GmbH", city: "Berlin, Germany", sector: "Cloud DevTools", retainer: 5500, status: "Active" },
+      { name: "Amsterdam FinTech BV", city: "Amsterdam, Netherlands", sector: "FinTech Security", retainer: 6200, status: "Active" },
+      { name: "London AI Labs", city: "London, UK", sector: "Generative AI", retainer: 7100, status: "Priority" },
+      { name: "Roma Health Portal", city: "Rome, Italy", sector: "HealthTech", retainer: 3400, status: "Delivered" },
+      { name: "Stockholm SaaS AB", city: "Stockholm, Sweden", sector: "B2B Analytics", retainer: 4900, status: "Active" }
+    ];
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultTasks));
+      } catch { return JSON.parse(JSON.stringify(defaultTasks)); }
+    }
+
     let state = {
+      theme: "aurora",
       lang: "en",
+      tab: "board",
       query: "",
-      aiModal: false,
-      aiInput: "AI Fintech Portfolio Analytics Dashboard for Milan Startup",
-      aiDraft: [],
-      tasks: [
-        { id: 1, title: "AI-Assisted Customer Portal & Next.js API", client: "Milano Tech Studio", stack: "Next.js 14 • LLM API • REST", priority: "high", status: "in_progress", eur: 2400 },
-        { id: 2, title: "Responsive Design System & Tailwind UI Kit", client: "Torino FinTech Lab", stack: "React 18 • Tailwind CSS", priority: "medium", status: "review", eur: 1650 },
-        { id: 3, title: "HTTP Security Headers & GDPR Consent Flow", client: "Roma Health Portal", stack: "Next.js • Web Security", priority: "high", status: "todo", eur: 1300 },
-        { id: 4, title: "Bilingual i18n Localization (English / Italiano)", client: "Firenze Travel Tech", stack: "JavaScript • React i18n", priority: "low", status: "done", eur: 950 },
-        { id: 5, title: "Real-Time Sprint KPI Webhook & Analytics", client: "Napoli Digital Group", stack: "REST API • PHP • Git", priority: "medium", status: "done", eur: 1850 }
-      ]
+      priFilter: "all",
+      tasks: loadTasks(),
+      selectedTask: null,
+      createModal: false,
+      aiPrompt: "Build an AI-powered European SaaS billing & analytics dashboard with Next.js",
+      aiScope: "scale",
+      aiDraft: []
     };
 
     const stages = ["todo", "in_progress", "review", "done"];
-    const priClass = {
-      high: "bg-rose-500/15 text-rose-300 border-rose-400/30",
-      medium: "bg-amber-500/15 text-amber-300 border-amber-400/30",
-      low: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+    const priBadge = {
+      high: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+      medium: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+      low: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
     };
 
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks)); } catch {}
+    }
+
+    window.setTheme = (th) => { state.theme = th; document.body.setAttribute("data-theme", th); render(); };
     window.setLang = (l) => { state.lang = l; render(); };
+    window.setTab = (tb) => { state.tab = tb; render(); };
     window.setQuery = (v) => { state.query = v; render(); };
+    window.setPri = (v) => { state.priFilter = v; render(); };
+    window.resetDemo = () => { state.tasks = JSON.parse(JSON.stringify(defaultTasks)); persist(); render(); };
+    window.openTask = (id) => { state.selectedTask = state.tasks.find(x => x.id === id) || null; render(); };
+    window.closeTask = () => { state.selectedTask = null; render(); };
+    window.openCreate = () => { state.createModal = true; render(); };
+    window.closeCreate = () => { state.createModal = false; render(); };
+    window.filterByClient = (name) => { state.query = name; state.tab = "board"; render(); };
+
     window.advance = (id) => {
       state.tasks = state.tasks.map(t => t.id === id ? { ...t, status: stages[(stages.indexOf(t.status) + 1) % 4] } : t);
+      if (state.selectedTask && state.selectedTask.id === id) {
+        state.selectedTask = state.tasks.find(t => t.id === id);
+      }
+      persist();
       render();
     };
-    window.removeTask = (id) => { state.tasks = state.tasks.filter(t => t.id !== id); render(); };
-    window.openAi = () => { state.aiModal = true; render(); };
-    window.closeAi = () => { state.aiModal = false; state.aiDraft = []; render(); };
-    window.generateAi = () => {
-      const val = (document.getElementById("aiBox")?.value || state.aiInput).trim();
+
+    window.removeTask = (id) => {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      if (state.selectedTask && state.selectedTask.id === id) state.selectedTask = null;
+      persist();
+      render();
+    };
+
+    window.submitCreate = (e) => {
+      e.preventDefault();
+      const title = document.getElementById("fTitle").value.trim();
+      if (!title) return;
+      const item = {
+        id: Date.now(),
+        title,
+        client: document.getElementById("fClient").value.trim() || "Berlin Cloud GmbH",
+        city: "Europe (Remote)",
+        stack: document.getElementById("fStack").value.trim() || "Next.js 14 • React • Tailwind",
+        priority: document.getElementById("fPri").value,
+        status: "todo",
+        eur: Number(document.getElementById("fEur").value) || 1500,
+        hours: 14,
+        notes: document.getElementById("fNotes").value.trim() || "Created via VeloceBoard v2.0 workspace."
+      };
+      state.tasks = [item, ...state.tasks];
+      state.createModal = false;
+      persist();
+      render();
+    };
+
+    window.setAiPreset = (txt) => { state.aiPrompt = txt; render(); };
+    window.setAiScope = (sc) => { state.aiScope = sc; render(); };
+    window.generateAiPlan = () => {
+      const box = document.getElementById("aiPromptBox");
+      const val = (box ? box.value : state.aiPrompt).trim();
       if (!val) return;
-      state.aiInput = val;
+      state.aiPrompt = val;
+      const mult = state.aiScope === "enterprise" ? 1.6 : (state.aiScope === "mvp" ? 0.75 : 1.0);
       const now = Date.now();
-      state.aiDraft = state.lang === "it"
-        ? [
-            { id: now + 1, title: "Architettura UI Next.js: " + val.slice(0, 34), client: "Milano AI Sprint", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: 1800 },
-            { id: now + 2, title: "Endpoint Agente LLM & Validazione Input Sicura", client: "Milano AI Sprint", stack: "AI Agents • REST API • Security", priority: "high", status: "todo", eur: 2200 },
-            { id: now + 3, title: "Localizzazione Bilingue (IT/EN) & Core Web Vitals", client: "Milano AI Sprint", stack: "React i18n • Performance • Git", priority: "medium", status: "todo", eur: 1100 }
-          ]
-        : [
-            { id: now + 1, title: "Next.js App Router UI: " + val.slice(0, 34), client: "Milan AI Sprint", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: 1800 },
-            { id: now + 2, title: "LLM Agent Endpoint & Hardened API Validation", client: "Milan AI Sprint", stack: "AI Agents • REST API • Security", priority: "high", status: "todo", eur: 2200 },
-            { id: now + 3, title: "Bilingual Localization (EN/IT) & Lighthouse Tuning", client: "Milan AI Sprint", stack: "React i18n • Performance • Git", priority: "medium", status: "todo", eur: 1100 }
-          ];
+      const isIt = state.lang === "it";
+      state.aiDraft = isIt ? [
+        { id: now+1, title: "Architettura Frontend Next.js: " + val.slice(0, 34), client: "EU AI Sprint", city: "Remote EU", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "Layout responsive multi-tema generato dall'Architetto Sprint IA." },
+        { id: now+2, title: "Orchestrazione Agenti LLM & Endpoint API REST", client: "EU AI Sprint", city: "Remote EU", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "Validazione rigorosa payload JSON, rate limiting e fallback deterministici." },
+        { id: now+3, title: "Audit Sicurezza HTTP, i18n & Core Web Vitals", client: "EU AI Sprint", city: "Remote EU", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "Header CSP/HSTS e ottimizzazione Lighthouse 95+." }
+      ] : [
+        { id: now+1, title: "Next.js 14 App Router UI: " + val.slice(0, 34), client: "EU AI Sprint", city: "Remote EU", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "Multi-theme responsive architecture synthesized by AI Sprint Architect." },
+        { id: now+2, title: "LLM Agent Orchestration & Hardened REST API", client: "EU AI Sprint", city: "Remote EU", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "Strict schema validation, rate limiting, and deterministic error fallbacks." },
+        { id: now+3, title: "HTTP Security Hardening, i18n & Lighthouse 95+", client: "EU AI Sprint", city: "Remote EU", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "CSP/HSTS headers, bilingual localization, and bundle optimization." }
+      ];
       render();
     };
-    window.commitAi = () => {
+    window.deployAiPlan = () => {
       state.tasks = [...state.aiDraft, ...state.tasks];
       state.aiDraft = [];
-      state.aiModal = false;
+      state.tab = "board";
+      persist();
       render();
     };
-    window.quickAdd = () => {
-      const title = prompt(state.lang === "it" ? "Titolo nuova attività:" : "New deliverable title:");
-      if (!title) return;
-      state.tasks = [{ id: Date.now(), title, client: "Bologna Digital Srl", stack: "React • Next.js • Tailwind", priority: "medium", status: "todo", eur: 1500 }, ...state.tasks];
-      render();
-    };
+
+    function renderBoard(t, filtered) {
+      return `
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input oninput="setQuery(this.value)" value="${state.query}" placeholder="${t.search}" class="vb-input flex-1 rounded-xl border px-4 py-2.5 text-sm focus:outline-none" />
+          <select onchange="setPri(this.value)" class="vb-input rounded-xl border px-4 py-2.5 text-sm focus:outline-none">
+            <option value="all" ${state.priFilter==='all'?'selected':''}>${t.allPri}</option>
+            <option value="high" ${state.priFilter==='high'?'selected':''}>${t.pri.high}</option>
+            <option value="medium" ${state.priFilter==='medium'?'selected':''}>${t.pri.medium}</option>
+            <option value="low" ${state.priFilter==='low'?'selected':''}>${t.pri.low}</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          ${stages.map(st => {
+            const items = filtered.filter(x => x.status === st);
+            return `<div class="vb-card rounded-2xl border p-4 space-y-3 min-h-[380px]">
+              <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-soft)">
+                <h2 class="font-semibold text-sm">${t.cols[st]}</h2>
+                <span class="vb-accent-pill text-xs font-bold px-2.5 py-0.5 rounded-full border">${items.length}</span>
+              </div>
+              ${items.map(it => `
+                <article class="vb-solid rounded-xl border p-3.5 space-y-2.5 shadow-sm hover:scale-[1.01] transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${priBadge[it.priority]}">${t.pri[it.priority]}</span>
+                    <span class="text-xs font-mono font-bold vb-accent-text">€${it.eur.toLocaleString()}</span>
+                  </div>
+                  <h3 class="text-sm font-semibold leading-snug cursor-pointer hover:underline" onclick="openTask(${it.id})">${it.title}</h3>
+                  <p class="text-xs vb-muted">${it.client} • ${it.hours}h</p>
+                  <p class="text-[11px] font-medium vb-accent-text opacity-90">${it.stack}</p>
+                  <div class="pt-2 flex items-center justify-between border-t text-xs" style="border-color: var(--border-soft)">
+                    <button onclick="advance(${it.id})" class="font-semibold vb-accent-text hover:opacity-80">${t.adv}</button>
+                    <div class="flex gap-3">
+                      <button onclick="openTask(${it.id})" class="vb-muted hover:opacity-100">${t.inspect}</button>
+                      <button onclick="removeTask(${it.id})" class="text-rose-400 hover:text-rose-300">${t.del}</button>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderAnalytics(t) {
+      const totalEur = Math.max(1, state.tasks.reduce((a, b) => a + b.eur, 0));
+      const stageTotals = stages.map(st => ({
+        key: st,
+        label: t.cols[st],
+        eur: state.tasks.filter(x => x.status === st).reduce((a, b) => a + b.eur, 0),
+        count: state.tasks.filter(x => x.status === st).length
+      }));
+      const priCounts = ["high", "medium", "low"].map(p => ({
+        key: p, label: t.pri[p], count: state.tasks.filter(x => x.priority === p).length
+      }));
+      const stackMap = {};
+      state.tasks.forEach(tk => tk.stack.split("•").map(s => s.trim()).forEach(tag => {
+        if (tag) stackMap[tag] = (stackMap[tag] || 0) + 1;
+      }));
+      const stacks = Object.entries(stackMap).sort((a, b) => b[1] - a[1]);
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl font-bold">${t.analyticsTitle}</h2>
+            <p class="text-sm vb-muted mt-1">${t.analyticsSub}</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="vb-card rounded-2xl border p-6 space-y-4">
+              <h3 class="font-semibold text-sm uppercase tracking-wider vb-accent-text">${t.stageBudget}</h3>
+              ${stageTotals.map(s => {
+                const pct = Math.round((s.eur / totalEur) * 100);
+                return `<div class="space-y-1.5">
+                  <div class="flex justify-between text-xs font-medium">
+                    <span>${s.label} (${s.count})</span>
+                    <span class="font-mono">€${s.eur.toLocaleString()} (${pct}%)</span>
+                  </div>
+                  <div class="h-3 rounded-full overflow-hidden" style="background: var(--bg-input)">
+                    <div class="h-full rounded-full vb-grad" style="width: ${Math.max(4, pct)}%"></div>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+            <div class="vb-card rounded-2xl border p-6 space-y-5">
+              <h3 class="font-semibold text-sm uppercase tracking-wider vb-accent-text">${t.priHealth}</h3>
+              <div class="grid grid-cols-3 gap-3">
+                ${priCounts.map(p => `
+                  <div class="vb-solid rounded-xl border p-4 text-center">
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded border ${priBadge[p.key]}">${p.label}</span>
+                    <p class="text-3xl font-bold mt-3">${p.count}</p>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="pt-2">
+                <h4 class="text-xs uppercase tracking-wider vb-muted mb-3">${t.stackUsage}</h4>
+                <div class="flex flex-wrap gap-2">
+                  ${stacks.map(([tag, cnt]) => `<span class="vb-accent-pill text-xs font-semibold px-3 py-1 rounded-lg border">${tag} (${cnt})</span>`).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAiStudio(t) {
+      return `
+        <div class="max-w-4xl space-y-6">
+          <div>
+            <h2 class="text-xl font-bold">${t.aiTitle}</h2>
+            <p class="text-sm vb-muted mt-1">${t.aiSub}</p>
+          </div>
+          <div class="vb-card rounded-2xl border p-6 space-y-5">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setAiPreset('AI Fintech Portfolio & Risk Dashboard for Berlin & Milan clients')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">Fintech AI (Berlin/Milan)</button>
+              <button onclick="setAiPreset('B2B SaaS Customer Support Agent with Next.js & LLM API')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">AI Support Agent (London)</button>
+              <button onclick="setAiPreset('Multilingual E-Commerce Analytics & GDPR Security Suite')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">EU E-Commerce Suite (Amsterdam)</button>
+            </div>
+            <textarea id="aiPromptBox" rows="3" class="vb-input w-full rounded-xl border p-4 text-sm focus:outline-none">${state.aiPrompt}</textarea>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <span class="text-xs vb-muted">${t.aiComplexity}:</span>
+                ${["mvp", "scale", "enterprise"].map(sc => `
+                  <button onclick="setAiScope('${sc}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold uppercase border ${state.aiScope===sc ? 'vb-grad text-slate-950 border-transparent' : 'vb-solid'}">${sc}</button>
+                `).join("")}
+              </div>
+              <button onclick="generateAiPlan()" class="vb-grad text-slate-950 font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg hover:opacity-95 transition">✨ ${t.aiGen}</button>
+            </div>
+          </div>
+          ${state.aiDraft.length ? `
+            <div class="vb-card rounded-2xl border p-6 space-y-4">
+              ${state.aiDraft.map(d => `
+                <div class="vb-solid rounded-xl border p-4 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h3 class="font-semibold text-sm">${d.title}</h3>
+                    <p class="text-xs vb-muted mt-0.5">${d.notes}</p>
+                    <p class="text-xs vb-accent-text font-medium mt-1">${d.stack} • ${d.hours}h</p>
+                  </div>
+                  <span class="text-sm font-mono font-bold vb-accent-text">€${d.eur.toLocaleString()}</span>
+                </div>
+              `).join("")}
+              <button onclick="deployAiPlan()" class="w-full py-3 rounded-xl vb-grad text-slate-950 font-bold text-sm shadow-lg">${t.aiDeploy}</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderClients(t) {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl font-bold">${t.clientsTitle}</h2>
+            <p class="text-sm vb-muted mt-1">${t.clientsSub}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            ${clientsData.map(c => {
+              const activeCount = state.tasks.filter(x => x.client === c.name).length;
+              return `<div class="vb-card rounded-2xl border p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="vb-accent-pill text-xs font-semibold px-2.5 py-0.5 rounded-full border">${c.sector}</span>
+                    <span class="text-xs font-semibold text-emerald-400">● ${c.status}</span>
+                  </div>
+                  <h3 class="text-lg font-bold mt-3">${c.name}</h3>
+                  <p class="text-xs vb-muted">${c.city}</p>
+                </div>
+                <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--border-soft)">
+                  <div>
+                    <p class="text-[11px] vb-muted uppercase">Monthly Retainer</p>
+                    <p class="text-base font-mono font-bold vb-accent-text">€${c.retainer.toLocaleString()}/mo</p>
+                  </div>
+                  <button onclick="filterByClient('${c.name}')" class="text-xs font-semibold vb-accent-text hover:underline">${t.viewClientTasks} (${activeCount})</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
 
     function render() {
       const t = dict[state.lang];
@@ -115,81 +446,152 @@
       const pct = total ? Math.round((done / total) * 100) : 0;
       const high = state.tasks.filter(x => x.priority === "high" && x.status !== "done").length;
       const eur = state.tasks.reduce((a, b) => a + b.eur, 0);
+      const aiSaved = Math.round(state.tasks.reduce((a, b) => a + (b.hours || 10), 0) * 0.35);
+
       const q = state.query.toLowerCase();
-      const filtered = state.tasks.filter(x => !q || x.title.toLowerCase().includes(q) || x.client.toLowerCase().includes(q) || x.stack.toLowerCase().includes(q));
+      const filtered = state.tasks.filter(x => {
+        const okPri = state.priFilter === "all" || x.priority === state.priFilter;
+        const okQ = !q || x.title.toLowerCase().includes(q) || x.client.toLowerCase().includes(q) || x.stack.toLowerCase().includes(q);
+        return okPri && okQ;
+      });
+
+      const content =
+        state.tab === "board" ? renderBoard(t, filtered) :
+        state.tab === "analytics" ? renderAnalytics(t) :
+        state.tab === "ai" ? renderAiStudio(t) :
+        renderClients(t);
 
       document.getElementById("app").innerHTML = `
-        <header class="border-b border-cyan-400/15 bg-[#071320]/85 backdrop-blur sticky top-0 z-10">
-          <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
+        <div class="flex flex-col lg:flex-row min-h-screen">
+          <!-- Sidebar -->
+          <aside class="vb-sidebar lg:w-64 border-b lg:border-b-0 lg:border-r p-5 flex flex-col justify-between gap-6">
+            <div class="space-y-6">
               <div class="flex items-center gap-3">
-                <span class="h-9 w-9 rounded-xl bg-gradient-to-tr from-teal-400 to-violet-500 flex items-center justify-center font-bold text-slate-950">VB</span>
-                <h1 class="text-2xl font-bold text-white">Veloce<span class="text-teal-400">Board</span></h1>
-                <span class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-200 border border-violet-400/30">${t.badge}</span>
-              </div>
-              <p class="text-xs text-slate-400 mt-1">${t.sub}</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700">
-                <button onclick="setLang('en')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.lang==='en'?'bg-teal-400 text-slate-950':'text-slate-300'}">EN • English</button>
-                <button onclick="setLang('it')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.lang==='it'?'bg-teal-400 text-slate-950':'text-slate-300'}">IT • Italiano</button>
-              </div>
-              <button onclick="openAi()" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-semibold text-sm">${t.aiBtn}</button>
-              <button onclick="quickAdd()" class="px-4 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm">${t.newBtn}</button>
-            </div>
-          </div>
-        </header>
-        <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k1}</p><p class="text-3xl font-bold mt-1">${total}</p></div>
-            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k2}</p><p class="text-3xl font-bold text-teal-400 mt-1">${pct}%</p></div>
-            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k3}</p><p class="text-3xl font-bold text-rose-400 mt-1">${high}</p></div>
-            <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4"><p class="text-xs text-slate-400 uppercase">${t.k4}</p><p class="text-3xl font-bold text-cyan-300 mt-1">€${eur.toLocaleString()}</p></div>
-          </div>
-          <input oninput="setQuery(this.value)" value="${state.query}" placeholder="${t.search}" class="w-full rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-400" />
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-            ${stages.map(st => {
-              const items = filtered.filter(x => x.status === st);
-              return `<div class="rounded-2xl bg-slate-950/50 border border-slate-800 p-4 space-y-3 min-h-[320px]">
-                <div class="flex justify-between items-center pb-2 border-b border-slate-800">
-                  <h2 class="font-semibold text-sm">${t.cols[st]}</h2>
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-teal-300">${items.length}</span>
+                <span class="h-10 w-10 rounded-xl vb-grad flex items-center justify-center font-extrabold text-slate-950 shadow-lg">VB</span>
+                <div>
+                  <h1 class="text-lg font-extrabold tracking-tight">Veloce<span class="vb-accent-text">Board</span> <span class="text-[10px] opacity-70">v2.0</span></h1>
+                  <p class="text-[11px] vb-muted">${t.subtitle}</p>
                 </div>
-                ${items.map(it => `<div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
-                  <div class="flex justify-between items-center">
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${priClass[it.priority]}">${t.pri[it.priority]}</span>
-                    <span class="text-xs font-mono text-cyan-300">€${it.eur.toLocaleString()}</span>
-                  </div>
-                  <h3 class="text-sm font-semibold text-white">${it.title}</h3>
-                  <p class="text-xs text-slate-400">${it.client}</p>
-                  <p class="text-[11px] text-teal-300">${it.stack}</p>
-                  <div class="pt-2 flex justify-between border-t border-slate-800">
-                    <button onclick="advance(${it.id})" class="text-xs font-semibold text-teal-400 hover:text-teal-300">${t.adv}</button>
-                    <button onclick="removeTask(${it.id})" class="text-xs text-slate-500 hover:text-rose-400">${t.del}</button>
-                  </div>
-                </div>`).join("")}
-              </div>`;
-            }).join("")}
-          </div>
-        </main>
-        <footer class="border-t border-slate-800 py-5 text-center text-xs text-slate-400">${t.footer}</footer>
-        ${state.aiModal ? `
-          <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-violet-400/40 p-6 space-y-4 shadow-2xl">
-              <div class="flex justify-between items-center">
-                <h2 class="text-lg font-bold text-violet-200">${t.aiTitle}</h2>
-                <button onclick="closeAi()" class="text-slate-400 hover:text-white">✕</button>
               </div>
-              <p class="text-xs text-slate-300">${t.aiSub}</p>
-              <textarea id="aiBox" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white">${state.aiInput}</textarea>
-              <button onclick="generateAi()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 text-slate-950 font-bold text-xs">${t.aiGen}</button>
-              ${state.aiDraft.length ? `
-                <div class="space-y-2 pt-2 border-t border-slate-800">
-                  ${state.aiDraft.map(d => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex justify-between items-center"><div><p class="text-xs font-semibold text-white">${d.title}</p><p class="text-[11px] text-teal-300">${d.stack}</p></div><span class="text-xs font-mono text-cyan-300">€${d.eur}</span></div>`).join("")}
-                  <button onclick="commitAi()" class="w-full py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs">${t.aiAdd}</button>
-                </div>
-              ` : ""}
+              <nav class="flex lg:flex-col gap-1.5 overflow-x-auto">
+                ${[
+                  ["board", "📋", t.nav.board],
+                  ["analytics", "📊", t.nav.analytics],
+                  ["ai", "✨", t.nav.ai],
+                  ["clients", "🌍", t.nav.clients]
+                ].map(([k, ic, label]) => `
+                  <button onclick="setTab('${k}')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${state.tab===k ? 'vb-grad text-slate-950 shadow-md' : 'vb-muted hover:opacity-100'}">
+                    <span>${ic}</span><span>${label}</span>
+                  </button>
+                `).join("")}
+              </nav>
             </div>
+            <div class="hidden lg:block space-y-3 pt-4 border-t" style="border-color: var(--border-soft)">
+              <p class="text-[11px] vb-muted uppercase tracking-wider">Color Theme</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setTheme('aurora')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='aurora'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">Aurora</button>
+                <button onclick="setTheme('sunset')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='sunset'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">Sunset</button>
+                <button onclick="setTheme('nordic')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='nordic'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">Light</button>
+              </div>
+              <a href="https://github.com/Arshiyanrg/veloceboard-italia" target="_blank" class="block text-center text-[11px] vb-accent-text hover:underline pt-1">GitHub Source ↗</a>
+            </div>
+          </aside>
+
+          <!-- Main Area -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <header class="vb-card border-b px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl p-1 border vb-solid">
+                  <button onclick="setLang('en')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang==='en'?'vb-grad text-slate-950':'vb-muted'}">EN</button>
+                  <button onclick="setLang('it')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang==='it'?'vb-grad text-slate-950':'vb-muted'}">IT</button>
+                </div>
+                <div class="inline-flex lg:hidden rounded-xl p-1 border vb-solid gap-1">
+                  <button onclick="setTheme('aurora')" class="px-2 py-1 rounded text-[11px] ${state.theme==='aurora'?'vb-grad text-slate-950':'vb-muted'}">Aurora</button>
+                  <button onclick="setTheme('sunset')" class="px-2 py-1 rounded text-[11px] ${state.theme==='sunset'?'vb-grad text-slate-950':'vb-muted'}">Sunset</button>
+                  <button onclick="setTheme('nordic')" class="px-2 py-1 rounded text-[11px] ${state.theme==='nordic'?'vb-grad text-slate-950':'vb-muted'}">Light</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button onclick="resetDemo()" class="vb-solid border px-3 py-2 rounded-xl text-xs font-semibold vb-muted hover:opacity-100">${t.resetDemo}</button>
+                <button onclick="openCreate()" class="vb-grad text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-md">${t.newTask}</button>
+              </div>
+            </header>
+
+            <main class="p-6 space-y-6 flex-1">
+              <!-- KPI Strip -->
+              <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.total}</p><p class="text-2xl font-extrabold mt-1">${total}</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.done}</p><p class="text-2xl font-extrabold text-emerald-400 mt-1">${pct}%</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.high}</p><p class="text-2xl font-extrabold text-rose-400 mt-1">${high}</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.eur}</p><p class="text-2xl font-extrabold vb-accent-text mt-1">€${eur.toLocaleString()}</p></div>
+                <div class="vb-card rounded-2xl border p-4 col-span-2 md:col-span-1"><p class="text-[11px] uppercase vb-muted">${t.kpi.aiSaved}</p><p class="text-2xl font-extrabold text-violet-400 mt-1">${aiSaved}h</p></div>
+              </section>
+
+              ${content}
+            </main>
+
+            <footer class="border-t py-4 px-6 text-center text-xs vb-muted" style="border-color: var(--border-soft)">
+              ${t.footer}
+            </footer>
+          </div>
+        </div>
+
+        <!-- Deliverable Inspector Drawer -->
+        ${state.selectedTask ? `
+          <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+            <div class="vb-solid w-full max-w-md h-full border-l p-6 flex flex-col justify-between shadow-2xl">
+              <div class="space-y-5">
+                <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-soft)">
+                  <h3 class="font-bold text-base">${t.drawerTitle}</h3>
+                  <button onclick="closeTask()" class="vb-muted hover:opacity-100 text-sm">✕</button>
+                </div>
+                <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-md border ${priBadge[state.selectedTask.priority]}">${t.pri[state.selectedTask.priority]} • ${t.cols[state.selectedTask.status]}</span>
+                <h2 class="text-xl font-bold leading-snug">${state.selectedTask.title}</h2>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="vb-card rounded-xl border p-3"><p class="text-[11px] vb-muted">Client</p><p class="text-sm font-semibold mt-0.5">${state.selectedTask.client}</p></div>
+                  <div class="vb-card rounded-xl border p-3"><p class="text-[11px] vb-muted">Budget / Effort</p><p class="text-sm font-mono font-bold vb-accent-text mt-0.5">€${state.selectedTask.eur.toLocaleString()} (${state.selectedTask.hours}h)</p></div>
+                </div>
+                <div>
+                  <p class="text-xs vb-muted mb-1.5">Tech Stack</p>
+                  <p class="text-sm font-semibold vb-accent-text">${state.selectedTask.stack}</p>
+                </div>
+                <div>
+                  <p class="text-xs vb-muted mb-1.5">Engineering Notes</p>
+                  <p class="text-sm leading-relaxed opacity-90">${state.selectedTask.notes}</p>
+                </div>
+              </div>
+              <div class="flex gap-2.5 pt-4 border-t" style="border-color: var(--border-soft)">
+                <button onclick="advance(${state.selectedTask.id})" class="flex-1 py-2.5 rounded-xl vb-grad text-slate-950 font-bold text-xs">${t.adv}</button>
+                <button onclick="closeTask()" class="px-4 py-2.5 rounded-xl vb-card border text-xs font-semibold">${t.close}</button>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- Create Deliverable Modal -->
+        ${state.createModal ? `
+          <div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <form onsubmit="submitCreate(event)" class="vb-solid w-full max-w-md rounded-2xl border p-6 space-y-4 shadow-2xl">
+              <div class="flex justify-between items-center"><h2 class="font-bold text-lg">${t.newTask}</h2><button type="button" onclick="closeCreate()" class="vb-muted">✕</button></div>
+              <input id="fTitle" required placeholder="Deliverable title..." class="vb-input w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+              <div class="grid grid-cols-2 gap-3">
+                <input id="fClient" placeholder="Client (e.g. Berlin Cloud)" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
+                <input id="fEur" type="number" value="1800" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <input id="fStack" value="Next.js • React • AI API" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
+                <select id="fPri" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm">
+                  <option value="high">${t.pri.high}</option>
+                  <option value="medium" selected>${t.pri.medium}</option>
+                  <option value="low">${t.pri.low}</option>
+                </select>
+              </div>
+              <textarea id="fNotes" rows="2" placeholder="Technical architecture or security notes..." class="vb-input w-full rounded-xl border px-3.5 py-2.5 text-sm"></textarea>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeCreate()" class="px-4 py-2 rounded-xl border vb-card text-xs font-semibold">${t.close}</button>
+                <button type="submit" class="px-5 py-2 rounded-xl vb-grad text-slate-950 font-bold text-xs">${t.saveTask}</button>
+              </div>
+            </form>
           </div>
         ` : ""}
       `;

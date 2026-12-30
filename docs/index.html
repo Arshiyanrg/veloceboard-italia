@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeloceBoard v2.0 — AI-Powered Full-Stack Workspace | Arshiya Negahdar</title>
+  <title>VeloceBoard v2.1 — Trilingual (EN / IT / FA) AI Workspace | Arshiya Negahdar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, [data-theme="aurora"] {
@@ -51,7 +54,12 @@
     body {
       background: var(--bg-main);
       color: var(--text-main);
+      font-family: 'Inter', 'Vazirmatn', system-ui, -apple-system, sans-serif;
       transition: background 0.35s ease, color 0.25s ease;
+    }
+    html[lang="fa"] body {
+      font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
+      letter-spacing: 0;
     }
     .vb-sidebar { background: var(--bg-sidebar); border-color: var(--border-soft); }
     .vb-card { background: var(--bg-card); border-color: var(--border-soft); backdrop-filter: blur(12px); }
@@ -67,12 +75,15 @@
   <div id="app"></div>
 
   <script>
-    const STORAGE_KEY = "veloceboard_v2_tasks";
+    const STORAGE_KEY = "veloceboard_v21_tasks";
 
     const dict = {
       en: {
+        dir: "ltr",
         nav: { board: "Kanban Board", analytics: "Analytics & Velocity", ai: "AI Sprint Architect", clients: "Clients & Contracts" },
         subtitle: "AI-Native Full-Stack Workspace",
+        themeLabel: "Color Theme",
+        themes: { aurora: "Aurora", sunset: "Sunset", nordic: "Light" },
         search: "Search deliverables, tech stack, or European clients...",
         allPri: "All Priorities",
         newTask: "+ New Deliverable",
@@ -86,6 +97,11 @@
         aiComplexity: "Scope Complexity",
         aiGen: "Generate Sprint Plan",
         aiDeploy: "Deploy All Tasks to Kanban Board",
+        aiPresets: [
+          ["Fintech AI (Berlin/Milan)", "AI Fintech Portfolio & Risk Dashboard for Berlin & Milan clients"],
+          ["AI Support Agent (London)", "B2B SaaS Customer Support Agent with Next.js & LLM API"],
+          ["EU E-Commerce Suite", "Multilingual E-Commerce Analytics & GDPR Security Suite"]
+        ],
         analyticsTitle: "Sprint Performance & Revenue Analytics",
         analyticsSub: "Real-time breakdown of budget allocation by workflow stage, priority health, and AI-assisted delivery velocity.",
         stageBudget: "Budget Allocation by Stage (€ EUR)",
@@ -93,15 +109,22 @@
         stackUsage: "Active Technology Stack Distribution",
         clientsTitle: "European & International Client Accounts",
         clientsSub: "Manage active engineering contracts across Milan, Berlin, Amsterdam, London, Rome, and Stockholm.",
+        monthlyRetainer: "Monthly Retainer",
         viewClientTasks: "Filter on Board →",
         drawerTitle: "Deliverable Inspector",
+        lblClient: "Client", lblBudget: "Budget / Effort", lblStack: "Tech Stack", lblNotes: "Engineering Notes",
+        phTitle: "Deliverable title...", phClient: "Client (e.g. Berlin Cloud)", phNotes: "Technical architecture or security notes...",
         close: "Close",
         saveTask: "Create Deliverable",
+        githubLink: "GitHub Source ↗",
         footer: "Engineered by Arshiya Negahdar • Next.js, React, Tailwind CSS & AI Workflows"
       },
       it: {
+        dir: "ltr",
         nav: { board: "Bacheca Kanban", analytics: "Analisi & Metriche", ai: "Architetto Sprint IA", clients: "Clienti & Contratti" },
         subtitle: "Workspace Full-Stack AI-Native",
+        themeLabel: "Tema Colore",
+        themes: { aurora: "Aurora", sunset: "Sunset", nordic: "Chiaro" },
         search: "Cerca attività, tecnologie o clienti europei...",
         allPri: "Tutte le Priorità",
         newTask: "+ Nuova Attività",
@@ -115,6 +138,11 @@
         aiComplexity: "Complessità Progetto",
         aiGen: "Genera Piano Sprint",
         aiDeploy: "Invia Tutte alla Bacheca Kanban",
+        aiPresets: [
+          ["Fintech IA (Milano/Berlino)", "Dashboard Fintech con Assistente IA per clienti a Milano e Berlino"],
+          ["Agente Supporto IA (Londra)", "Portale Agente di Supporto B2B con Next.js e API LLM"],
+          ["Suite E-Commerce UE", "Analitica E-Commerce Multilingue e Sicurezza GDPR"]
+        ],
         analyticsTitle: "Performance Sprint & Analisi Budget",
         analyticsSub: "Panoramica in tempo reale del budget per fase, distribuzione priorità e velocità con strumenti IA.",
         stageBudget: "Allocazione Budget per Fase (€ EUR)",
@@ -122,11 +150,56 @@
         stackUsage: "Stack Tecnologico Attivo",
         clientsTitle: "Clienti Europei & Internazionali",
         clientsSub: "Gestisci i progetti attivi tra Milano, Berlino, Amsterdam, Londra, Roma e Stoccolma.",
+        monthlyRetainer: "Contratto Mensile",
         viewClientTasks: "Filtra in Bacheca →",
         drawerTitle: "Dettaglio Attività",
+        lblClient: "Cliente", lblBudget: "Budget / Ore", lblStack: "Stack Tecnologico", lblNotes: "Note Tecniche",
+        phTitle: "Titolo attività...", phClient: "Cliente (es. Milano Tech)", phNotes: "Note di architettura o sicurezza...",
         close: "Chiudi",
         saveTask: "Salva Attività",
+        githubLink: "Codice GitHub ↗",
         footer: "Progettato da Arshiya Negahdar • Next.js, React, Tailwind CSS & AI Workflows"
+      },
+      fa: {
+        dir: "rtl",
+        nav: { board: "بورد کانبان", analytics: "آمار و تحلیل اسپرینت", ai: "معمار هوش مصنوعی", clients: "مشتریان و قراردادها" },
+        subtitle: "فضای کاری هوشمند فول‌استک",
+        themeLabel: "پالت رنگی",
+        themes: { aurora: "شفق", sunset: "غروب", nordic: "روشن" },
+        search: "جستجو در تسک‌ها، تکنولوژی‌ها یا مشتریان اروپایی...",
+        allPri: "همه اولویت‌ها",
+        newTask: "+ تسک جدید",
+        resetDemo: "بازنشانی دمو",
+        kpi: { total: "تسک‌های فعال", done: "پیشرفت اسپرینت", high: "اولویت بحرانی", eur: "ارزش اسپرینت", aiSaved: "صرفه‌جویی با AI" },
+        cols: { todo: "در صف انجام", in_progress: "در حال اجرا", review: "بازبینی کد", done: "تکمیل شده" },
+        pri: { high: "بالا", medium: "متوسط", low: "پایین" },
+        adv: "مرحله بعد ←", del: "حذف", inspect: "جزئیات",
+        aiTitle: "معمار اسپرینت هوش مصنوعی",
+        aiSub: "هدف محصول یا ویژگی جدید را بنویسید؛ VeloceBoard آن را به تسک‌های دقیق فول‌استک، امنیت API و برآورد بودجه یورویی تبدیل می‌کند.",
+        aiComplexity: "سطح پیچیدگی پروژه",
+        aiGen: "تولید برنامه اسپرینت با AI",
+        aiDeploy: "افزودن همه تسک‌ها به بورد کانبان",
+        aiPresets: [
+          ["داشبورد فین‌تک هوشمند", "ساخت داشبورد تحلیل پرتفوی و ریسک فین‌تک با دستیار هوش مصنوعی"],
+          ["ایجنت پشتیبانی مشتریان", "پورتال پشتیبانی هوشمند B2B با Next.js و اتصال به LLM API"],
+          ["پنل فروشگاهی بین‌المللی", "پلتفرم تحلیلی فروشگاهی چندزبانه با استانداردهای امنیتی GDPR"]
+        ],
+        analyticsTitle: "تحلیل عملکرد اسپرینت و بودجه",
+        analyticsSub: "نمای لحظه‌ای توزیع بودجه در هر مرحله، وضعیت اولویت تسک‌ها و سهم تکنولوژی‌های فعال تیم.",
+        stageBudget: "توزیع بودجه بر اساس مرحله (€ یورو)",
+        priHealth: "پراکندگی اولویت تسک‌ها",
+        stackUsage: "تکنولوژی‌های فعال در اسپرینت",
+        clientsTitle: "مشتریان اروپایی و بین‌المللی",
+        clientsSub: "مدیریت قراردادهای فعال توسعه نرم‌افزار در میلان، برلین، آمستردام، لندن، رم و استکهلم.",
+        monthlyRetainer: "قرارداد ماهانه",
+        viewClientTasks: "نمایش در بورد ←",
+        drawerTitle: "جزئیات کامل تسک",
+        lblClient: "مشتری", lblBudget: "بودجه / زمان", lblStack: "تکنولوژی‌ها", lblNotes: "یادداشت‌های مهندسی",
+        phTitle: "عنوان تسک جدید...", phClient: "نام مشتری (مثلاً Milano Tech)", phNotes: "توضیحات معماری، API یا نکات امنیتی...",
+        close: "بستن",
+        saveTask: "ثبت تسک",
+        githubLink: "مشاهده کد در گیت‌هاب ↗",
+        footer: "طراحی و توسعه توسط ارشیا نگهدار • Next.js، React، Tailwind CSS و ورک‌فلوهای هوش مصنوعی"
       }
     };
 
@@ -134,7 +207,7 @@
       { id: 101, title: "AI-Assisted Customer Portal & Next.js App Router API", client: "Milano Tech Studio", city: "Milan, IT", stack: "Next.js 14 • LLM API • REST", priority: "high", status: "in_progress", eur: 2800, hours: 22, notes: "Includes streaming LLM responses, strict payload schema validation, and rate limiting." },
       { id: 102, title: "Multi-Theme Design System & Tailwind Component Kit", client: "Berlin Cloud GmbH", city: "Berlin, DE", stack: "React 18 • Tailwind CSS", priority: "medium", status: "review", eur: 1950, hours: 16, notes: "Dark/Light semantic CSS variables with WCAG AA contrast compliance." },
       { id: 103, title: "HTTP Security Headers, CSP & GDPR Consent Engine", client: "Amsterdam FinTech BV", city: "Amsterdam, NL", stack: "Next.js • Web Security", priority: "high", status: "todo", eur: 1600, hours: 12, notes: "Enforce HSTS, X-Frame-Options, CSP nonces, and EU cookie preferences." },
-      { id: 104, title: "Bilingual i18n Localization (English / Italiano)", client: "Roma Health Portal", city: "Rome, IT", stack: "JavaScript • React i18n", priority: "low", status: "done", eur: 1100, hours: 9, notes: "Zero-reload client dictionary switcher with localized currency and dates." },
+      { id: 104, title: "Trilingual i18n Localization (English / Italiano / فارسی)", client: "Roma Health Portal", city: "Rome, IT", stack: "JavaScript • React i18n • RTL", priority: "low", status: "done", eur: 1100, hours: 9, notes: "Zero-reload client dictionary switcher with full LTR/RTL layout and Vazirmatn typography." },
       { id: 105, title: "Autonomous QA & Prompt Evaluation Pipeline", client: "London AI Labs", city: "London, UK", stack: "AI Agents • Git • REST API", priority: "high", status: "in_progress", eur: 3100, hours: 26, notes: "Automated regression suite validating structured JSON outputs from LLM endpoints." },
       { id: 106, title: "Real-Time Sprint KPI Webhook & Analytics Dashboard", client: "Stockholm SaaS AB", city: "Stockholm, SE", stack: "React • PHP • REST API", priority: "medium", status: "done", eur: 2200, hours: 18, notes: "Live metrics aggregation with optimistic UI updates and CSV export." }
     ];
@@ -181,7 +254,17 @@
     }
 
     window.setTheme = (th) => { state.theme = th; document.body.setAttribute("data-theme", th); render(); };
-    window.setLang = (l) => { state.lang = l; render(); };
+    window.setLang = (l) => {
+      state.lang = l;
+      document.documentElement.lang = l;
+      document.documentElement.dir = dict[l].dir;
+      if (l === "fa" && state.aiPrompt.startsWith("Build an AI")) {
+        state.aiPrompt = "ساخت داشبورد هوشمند تحلیل مالی و مدیریت پروژه با Next.js و React";
+      } else if (l === "en" && state.aiPrompt.startsWith("ساخت")) {
+        state.aiPrompt = "Build an AI-powered European SaaS billing & analytics dashboard with Next.js";
+      }
+      render();
+    };
     window.setTab = (tb) => { state.tab = tb; render(); };
     window.setQuery = (v) => { state.query = v; render(); };
     window.setPri = (v) => { state.priFilter = v; render(); };
@@ -222,7 +305,7 @@
         status: "todo",
         eur: Number(document.getElementById("fEur").value) || 1500,
         hours: 14,
-        notes: document.getElementById("fNotes").value.trim() || "Created via VeloceBoard v2.0 workspace."
+        notes: document.getElementById("fNotes").value.trim() || "Created via VeloceBoard v2.1 workspace."
       };
       state.tasks = [item, ...state.tasks];
       state.createModal = false;
@@ -239,16 +322,25 @@
       state.aiPrompt = val;
       const mult = state.aiScope === "enterprise" ? 1.6 : (state.aiScope === "mvp" ? 0.75 : 1.0);
       const now = Date.now();
-      const isIt = state.lang === "it";
-      state.aiDraft = isIt ? [
-        { id: now+1, title: "Architettura Frontend Next.js: " + val.slice(0, 34), client: "EU AI Sprint", city: "Remote EU", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "Layout responsive multi-tema generato dall'Architetto Sprint IA." },
-        { id: now+2, title: "Orchestrazione Agenti LLM & Endpoint API REST", client: "EU AI Sprint", city: "Remote EU", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "Validazione rigorosa payload JSON, rate limiting e fallback deterministici." },
-        { id: now+3, title: "Audit Sicurezza HTTP, i18n & Core Web Vitals", client: "EU AI Sprint", city: "Remote EU", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "Header CSP/HSTS e ottimizzazione Lighthouse 95+." }
-      ] : [
-        { id: now+1, title: "Next.js 14 App Router UI: " + val.slice(0, 34), client: "EU AI Sprint", city: "Remote EU", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "Multi-theme responsive architecture synthesized by AI Sprint Architect." },
-        { id: now+2, title: "LLM Agent Orchestration & Hardened REST API", client: "EU AI Sprint", city: "Remote EU", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "Strict schema validation, rate limiting, and deterministic error fallbacks." },
-        { id: now+3, title: "HTTP Security Hardening, i18n & Lighthouse 95+", client: "EU AI Sprint", city: "Remote EU", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "CSP/HSTS headers, bilingual localization, and bundle optimization." }
-      ];
+      if (state.lang === "fa") {
+        state.aiDraft = [
+          { id: now+1, title: "معماری رابط کاربری Next.js: " + val.slice(0, 36), client: "اسپرینت هوشمند AI", city: "ریموت", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "طراحی کامپوننت‌های واکنش‌گرا با پشتیبانی کامل راست‌به‌چپ و چند پالت رنگی." },
+          { id: now+2, title: "پیاده‌سازی API ایجنت هوشمند و اعتبارسنجی امن", client: "اسپرینت هوشمند AI", city: "ریموت", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "اعتبارسنجی دقیق ورودی‌ها، محدودیت درخواست و مدیریت خطاهای پاسخ مدل." },
+          { id: now+3, title: "امنیت هدرهای HTTP، چندزبانه‌سازی و بهینه‌سازی سرعت", client: "اسپرینت هوشمند AI", city: "ریموت", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "تنظیم هدرهای CSP/HSTS و بهینه‌سازی امتیاز Lighthouse بالای ۹۵." }
+        ];
+      } else if (state.lang === "it") {
+        state.aiDraft = [
+          { id: now+1, title: "Architettura Frontend Next.js: " + val.slice(0, 34), client: "EU AI Sprint", city: "Remote EU", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "Layout responsive multi-tema generato dall'Architetto Sprint IA." },
+          { id: now+2, title: "Orchestrazione Agenti LLM & Endpoint API REST", client: "EU AI Sprint", city: "Remote EU", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "Validazione rigorosa payload JSON, rate limiting e fallback deterministici." },
+          { id: now+3, title: "Audit Sicurezza HTTP, i18n & Core Web Vitals", client: "EU AI Sprint", city: "Remote EU", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "Header CSP/HSTS e ottimizzazione Lighthouse 95+." }
+        ];
+      } else {
+        state.aiDraft = [
+          { id: now+1, title: "Next.js 14 App Router UI: " + val.slice(0, 34), client: "EU AI Sprint", city: "Remote EU", stack: "Next.js 14 • React • Tailwind", priority: "high", status: "todo", eur: Math.round(2100*mult), hours: Math.round(18*mult), notes: "Multi-theme responsive architecture synthesized by AI Sprint Architect." },
+          { id: now+2, title: "LLM Agent Orchestration & Hardened REST API", client: "EU AI Sprint", city: "Remote EU", stack: "AI Agents • LLM API • Security", priority: "high", status: "todo", eur: Math.round(2600*mult), hours: Math.round(22*mult), notes: "Strict schema validation, rate limiting, and deterministic error fallbacks." },
+          { id: now+3, title: "HTTP Security Hardening, i18n & Lighthouse 95+", client: "EU AI Sprint", city: "Remote EU", stack: "Web Security • i18n • Git", priority: "medium", status: "todo", eur: Math.round(1350*mult), hours: Math.round(11*mult), notes: "CSP/HSTS headers, trilingual localization, and bundle optimization." }
+        ];
+      }
       render();
     };
     window.deployAiPlan = () => {
@@ -282,11 +374,11 @@
                 <article class="vb-solid rounded-xl border p-3.5 space-y-2.5 shadow-sm hover:scale-[1.01] transition">
                   <div class="flex items-center justify-between">
                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${priBadge[it.priority]}">${t.pri[it.priority]}</span>
-                    <span class="text-xs font-mono font-bold vb-accent-text">€${it.eur.toLocaleString()}</span>
+                    <span class="text-xs font-mono font-bold vb-accent-text" dir="ltr">€${it.eur.toLocaleString()}</span>
                   </div>
                   <h3 class="text-sm font-semibold leading-snug cursor-pointer hover:underline" onclick="openTask(${it.id})">${it.title}</h3>
                   <p class="text-xs vb-muted">${it.client} • ${it.hours}h</p>
-                  <p class="text-[11px] font-medium vb-accent-text opacity-90">${it.stack}</p>
+                  <p class="text-[11px] font-medium vb-accent-text opacity-90" dir="ltr">${it.stack}</p>
                   <div class="pt-2 flex items-center justify-between border-t text-xs" style="border-color: var(--border-soft)">
                     <button onclick="advance(${it.id})" class="font-semibold vb-accent-text hover:opacity-80">${t.adv}</button>
                     <div class="flex gap-3">
@@ -327,13 +419,13 @@
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="vb-card rounded-2xl border p-6 space-y-4">
-              <h3 class="font-semibold text-sm uppercase tracking-wider vb-accent-text">${t.stageBudget}</h3>
+              <h3 class="font-semibold text-sm vb-accent-text">${t.stageBudget}</h3>
               ${stageTotals.map(s => {
                 const pct = Math.round((s.eur / totalEur) * 100);
                 return `<div class="space-y-1.5">
                   <div class="flex justify-between text-xs font-medium">
                     <span>${s.label} (${s.count})</span>
-                    <span class="font-mono">€${s.eur.toLocaleString()} (${pct}%)</span>
+                    <span class="font-mono" dir="ltr">€${s.eur.toLocaleString()} (${pct}%)</span>
                   </div>
                   <div class="h-3 rounded-full overflow-hidden" style="background: var(--bg-input)">
                     <div class="h-full rounded-full vb-grad" style="width: ${Math.max(4, pct)}%"></div>
@@ -342,7 +434,7 @@
               }).join("")}
             </div>
             <div class="vb-card rounded-2xl border p-6 space-y-5">
-              <h3 class="font-semibold text-sm uppercase tracking-wider vb-accent-text">${t.priHealth}</h3>
+              <h3 class="font-semibold text-sm vb-accent-text">${t.priHealth}</h3>
               <div class="grid grid-cols-3 gap-3">
                 ${priCounts.map(p => `
                   <div class="vb-solid rounded-xl border p-4 text-center">
@@ -352,9 +444,9 @@
                 `).join("")}
               </div>
               <div class="pt-2">
-                <h4 class="text-xs uppercase tracking-wider vb-muted mb-3">${t.stackUsage}</h4>
+                <h4 class="text-xs vb-muted mb-3">${t.stackUsage}</h4>
                 <div class="flex flex-wrap gap-2">
-                  ${stacks.map(([tag, cnt]) => `<span class="vb-accent-pill text-xs font-semibold px-3 py-1 rounded-lg border">${tag} (${cnt})</span>`).join("")}
+                  ${stacks.map(([tag, cnt]) => `<span class="vb-accent-pill text-xs font-semibold px-3 py-1 rounded-lg border" dir="ltr">${tag} (${cnt})</span>`).join("")}
                 </div>
               </div>
             </div>
@@ -372,9 +464,9 @@
           </div>
           <div class="vb-card rounded-2xl border p-6 space-y-5">
             <div class="flex flex-wrap gap-2">
-              <button onclick="setAiPreset('AI Fintech Portfolio & Risk Dashboard for Berlin & Milan clients')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">Fintech AI (Berlin/Milan)</button>
-              <button onclick="setAiPreset('B2B SaaS Customer Support Agent with Next.js & LLM API')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">AI Support Agent (London)</button>
-              <button onclick="setAiPreset('Multilingual E-Commerce Analytics & GDPR Security Suite')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">EU E-Commerce Suite (Amsterdam)</button>
+              ${t.aiPresets.map(([label, promptVal]) => `
+                <button onclick="setAiPreset('${promptVal.replace(/'/g, "\\'")}')" class="vb-accent-pill text-xs font-semibold px-3 py-1.5 rounded-lg border">${label}</button>
+              `).join("")}
             </div>
             <textarea id="aiPromptBox" rows="3" class="vb-input w-full rounded-xl border p-4 text-sm focus:outline-none">${state.aiPrompt}</textarea>
             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -394,9 +486,9 @@
                   <div>
                     <h3 class="font-semibold text-sm">${d.title}</h3>
                     <p class="text-xs vb-muted mt-0.5">${d.notes}</p>
-                    <p class="text-xs vb-accent-text font-medium mt-1">${d.stack} • ${d.hours}h</p>
+                    <p class="text-xs vb-accent-text font-medium mt-1" dir="ltr">${d.stack} • ${d.hours}h</p>
                   </div>
-                  <span class="text-sm font-mono font-bold vb-accent-text">€${d.eur.toLocaleString()}</span>
+                  <span class="text-sm font-mono font-bold vb-accent-text" dir="ltr">€${d.eur.toLocaleString()}</span>
                 </div>
               `).join("")}
               <button onclick="deployAiPlan()" class="w-full py-3 rounded-xl vb-grad text-slate-950 font-bold text-sm shadow-lg">${t.aiDeploy}</button>
@@ -427,8 +519,8 @@
                 </div>
                 <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--border-soft)">
                   <div>
-                    <p class="text-[11px] vb-muted uppercase">Monthly Retainer</p>
-                    <p class="text-base font-mono font-bold vb-accent-text">€${c.retainer.toLocaleString()}/mo</p>
+                    <p class="text-[11px] vb-muted">${t.monthlyRetainer}</p>
+                    <p class="text-base font-mono font-bold vb-accent-text" dir="ltr">€${c.retainer.toLocaleString()}/mo</p>
                   </div>
                   <button onclick="filterByClient('${c.name}')" class="text-xs font-semibold vb-accent-text hover:underline">${t.viewClientTasks} (${activeCount})</button>
                 </div>
@@ -441,6 +533,7 @@
 
     function render() {
       const t = dict[state.lang];
+      const isRtl = t.dir === "rtl";
       const total = state.tasks.length;
       const done = state.tasks.filter(x => x.status === "done").length;
       const pct = total ? Math.round((done / total) * 100) : 0;
@@ -464,12 +557,12 @@
       document.getElementById("app").innerHTML = `
         <div class="flex flex-col lg:flex-row min-h-screen">
           <!-- Sidebar -->
-          <aside class="vb-sidebar lg:w-64 border-b lg:border-b-0 lg:border-r p-5 flex flex-col justify-between gap-6">
+          <aside class="vb-sidebar lg:w-64 border-b lg:border-b-0 ${isRtl ? 'lg:border-l' : 'lg:border-r'} p-5 flex flex-col justify-between gap-6">
             <div class="space-y-6">
               <div class="flex items-center gap-3">
                 <span class="h-10 w-10 rounded-xl vb-grad flex items-center justify-center font-extrabold text-slate-950 shadow-lg">VB</span>
                 <div>
-                  <h1 class="text-lg font-extrabold tracking-tight">Veloce<span class="vb-accent-text">Board</span> <span class="text-[10px] opacity-70">v2.0</span></h1>
+                  <h1 class="text-lg font-extrabold tracking-tight" dir="ltr">Veloce<span class="vb-accent-text">Board</span> <span class="text-[10px] opacity-70">v2.1</span></h1>
                   <p class="text-[11px] vb-muted">${t.subtitle}</p>
                 </div>
               </div>
@@ -487,13 +580,13 @@
               </nav>
             </div>
             <div class="hidden lg:block space-y-3 pt-4 border-t" style="border-color: var(--border-soft)">
-              <p class="text-[11px] vb-muted uppercase tracking-wider">Color Theme</p>
+              <p class="text-[11px] vb-muted">${t.themeLabel}</p>
               <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="setTheme('aurora')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='aurora'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">Aurora</button>
-                <button onclick="setTheme('sunset')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='sunset'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">Sunset</button>
-                <button onclick="setTheme('nordic')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='nordic'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">Light</button>
+                <button onclick="setTheme('aurora')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='aurora'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">${t.themes.aurora}</button>
+                <button onclick="setTheme('sunset')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='sunset'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">${t.themes.sunset}</button>
+                <button onclick="setTheme('nordic')" class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.theme==='nordic'?'vb-grad text-slate-950 border-transparent':'vb-solid'}">${t.themes.nordic}</button>
               </div>
-              <a href="https://github.com/Arshiyanrg/veloceboard-italia" target="_blank" class="block text-center text-[11px] vb-accent-text hover:underline pt-1">GitHub Source ↗</a>
+              <a href="https://github.com/Arshiyanrg/veloceboard-italia" target="_blank" class="block text-center text-[11px] vb-accent-text hover:underline pt-1">${t.githubLink}</a>
             </div>
           </aside>
 
@@ -504,11 +597,12 @@
                 <div class="inline-flex rounded-xl p-1 border vb-solid">
                   <button onclick="setLang('en')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang==='en'?'vb-grad text-slate-950':'vb-muted'}">EN</button>
                   <button onclick="setLang('it')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang==='it'?'vb-grad text-slate-950':'vb-muted'}">IT</button>
+                  <button onclick="setLang('fa')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang==='fa'?'vb-grad text-slate-950':'vb-muted'}">فارسی</button>
                 </div>
                 <div class="inline-flex lg:hidden rounded-xl p-1 border vb-solid gap-1">
-                  <button onclick="setTheme('aurora')" class="px-2 py-1 rounded text-[11px] ${state.theme==='aurora'?'vb-grad text-slate-950':'vb-muted'}">Aurora</button>
-                  <button onclick="setTheme('sunset')" class="px-2 py-1 rounded text-[11px] ${state.theme==='sunset'?'vb-grad text-slate-950':'vb-muted'}">Sunset</button>
-                  <button onclick="setTheme('nordic')" class="px-2 py-1 rounded text-[11px] ${state.theme==='nordic'?'vb-grad text-slate-950':'vb-muted'}">Light</button>
+                  <button onclick="setTheme('aurora')" class="px-2 py-1 rounded text-[11px] ${state.theme==='aurora'?'vb-grad text-slate-950':'vb-muted'}">${t.themes.aurora}</button>
+                  <button onclick="setTheme('sunset')" class="px-2 py-1 rounded text-[11px] ${state.theme==='sunset'?'vb-grad text-slate-950':'vb-muted'}">${t.themes.sunset}</button>
+                  <button onclick="setTheme('nordic')" class="px-2 py-1 rounded text-[11px] ${state.theme==='nordic'?'vb-grad text-slate-950':'vb-muted'}">${t.themes.nordic}</button>
                 </div>
               </div>
               <div class="flex items-center gap-2.5">
@@ -520,11 +614,11 @@
             <main class="p-6 space-y-6 flex-1">
               <!-- KPI Strip -->
               <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.total}</p><p class="text-2xl font-extrabold mt-1">${total}</p></div>
-                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.done}</p><p class="text-2xl font-extrabold text-emerald-400 mt-1">${pct}%</p></div>
-                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.high}</p><p class="text-2xl font-extrabold text-rose-400 mt-1">${high}</p></div>
-                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] uppercase vb-muted">${t.kpi.eur}</p><p class="text-2xl font-extrabold vb-accent-text mt-1">€${eur.toLocaleString()}</p></div>
-                <div class="vb-card rounded-2xl border p-4 col-span-2 md:col-span-1"><p class="text-[11px] uppercase vb-muted">${t.kpi.aiSaved}</p><p class="text-2xl font-extrabold text-violet-400 mt-1">${aiSaved}h</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] vb-muted">${t.kpi.total}</p><p class="text-2xl font-extrabold mt-1">${total}</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] vb-muted">${t.kpi.done}</p><p class="text-2xl font-extrabold text-emerald-400 mt-1" dir="ltr">${pct}%</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] vb-muted">${t.kpi.high}</p><p class="text-2xl font-extrabold text-rose-400 mt-1">${high}</p></div>
+                <div class="vb-card rounded-2xl border p-4"><p class="text-[11px] vb-muted">${t.kpi.eur}</p><p class="text-2xl font-extrabold vb-accent-text mt-1" dir="ltr">€${eur.toLocaleString()}</p></div>
+                <div class="vb-card rounded-2xl border p-4 col-span-2 md:col-span-1"><p class="text-[11px] vb-muted">${t.kpi.aiSaved}</p><p class="text-2xl font-extrabold text-violet-400 mt-1" dir="ltr">${aiSaved}h</p></div>
               </section>
 
               ${content}
@@ -538,8 +632,8 @@
 
         <!-- Deliverable Inspector Drawer -->
         ${state.selectedTask ? `
-          <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
-            <div class="vb-solid w-full max-w-md h-full border-l p-6 flex flex-col justify-between shadow-2xl">
+          <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex ${isRtl ? 'justify-start' : 'justify-end'}">
+            <div class="vb-solid w-full max-w-md h-full ${isRtl ? 'border-r' : 'border-l'} p-6 flex flex-col justify-between shadow-2xl">
               <div class="space-y-5">
                 <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-soft)">
                   <h3 class="font-bold text-base">${t.drawerTitle}</h3>
@@ -548,15 +642,15 @@
                 <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-md border ${priBadge[state.selectedTask.priority]}">${t.pri[state.selectedTask.priority]} • ${t.cols[state.selectedTask.status]}</span>
                 <h2 class="text-xl font-bold leading-snug">${state.selectedTask.title}</h2>
                 <div class="grid grid-cols-2 gap-3">
-                  <div class="vb-card rounded-xl border p-3"><p class="text-[11px] vb-muted">Client</p><p class="text-sm font-semibold mt-0.5">${state.selectedTask.client}</p></div>
-                  <div class="vb-card rounded-xl border p-3"><p class="text-[11px] vb-muted">Budget / Effort</p><p class="text-sm font-mono font-bold vb-accent-text mt-0.5">€${state.selectedTask.eur.toLocaleString()} (${state.selectedTask.hours}h)</p></div>
+                  <div class="vb-card rounded-xl border p-3"><p class="text-[11px] vb-muted">${t.lblClient}</p><p class="text-sm font-semibold mt-0.5">${state.selectedTask.client}</p></div>
+                  <div class="vb-card rounded-xl border p-3"><p class="text-[11px] vb-muted">${t.lblBudget}</p><p class="text-sm font-mono font-bold vb-accent-text mt-0.5" dir="ltr">€${state.selectedTask.eur.toLocaleString()} (${state.selectedTask.hours}h)</p></div>
                 </div>
                 <div>
-                  <p class="text-xs vb-muted mb-1.5">Tech Stack</p>
-                  <p class="text-sm font-semibold vb-accent-text">${state.selectedTask.stack}</p>
+                  <p class="text-xs vb-muted mb-1.5">${t.lblStack}</p>
+                  <p class="text-sm font-semibold vb-accent-text" dir="ltr">${state.selectedTask.stack}</p>
                 </div>
                 <div>
-                  <p class="text-xs vb-muted mb-1.5">Engineering Notes</p>
+                  <p class="text-xs vb-muted mb-1.5">${t.lblNotes}</p>
                   <p class="text-sm leading-relaxed opacity-90">${state.selectedTask.notes}</p>
                 </div>
               </div>
@@ -573,20 +667,20 @@
           <div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
             <form onsubmit="submitCreate(event)" class="vb-solid w-full max-w-md rounded-2xl border p-6 space-y-4 shadow-2xl">
               <div class="flex justify-between items-center"><h2 class="font-bold text-lg">${t.newTask}</h2><button type="button" onclick="closeCreate()" class="vb-muted">✕</button></div>
-              <input id="fTitle" required placeholder="Deliverable title..." class="vb-input w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+              <input id="fTitle" required placeholder="${t.phTitle}" class="vb-input w-full rounded-xl border px-3.5 py-2.5 text-sm" />
               <div class="grid grid-cols-2 gap-3">
-                <input id="fClient" placeholder="Client (e.g. Berlin Cloud)" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
-                <input id="fEur" type="number" value="1800" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
+                <input id="fClient" placeholder="${t.phClient}" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
+                <input id="fEur" type="number" value="1800" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" dir="ltr" />
               </div>
               <div class="grid grid-cols-2 gap-3">
-                <input id="fStack" value="Next.js • React • AI API" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" />
+                <input id="fStack" value="Next.js • React • AI API" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm" dir="ltr" />
                 <select id="fPri" class="vb-input rounded-xl border px-3.5 py-2.5 text-sm">
                   <option value="high">${t.pri.high}</option>
                   <option value="medium" selected>${t.pri.medium}</option>
                   <option value="low">${t.pri.low}</option>
                 </select>
               </div>
-              <textarea id="fNotes" rows="2" placeholder="Technical architecture or security notes..." class="vb-input w-full rounded-xl border px-3.5 py-2.5 text-sm"></textarea>
+              <textarea id="fNotes" rows="2" placeholder="${t.phNotes}" class="vb-input w-full rounded-xl border px-3.5 py-2.5 text-sm"></textarea>
               <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeCreate()" class="px-4 py-2 rounded-xl border vb-card text-xs font-semibold">${t.close}</button>
                 <button type="submit" class="px-5 py-2 rounded-xl vb-grad text-slate-950 font-bold text-xs">${t.saveTask}</button>
